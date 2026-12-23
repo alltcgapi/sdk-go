@@ -27,7 +27,7 @@ type ResponseInfo struct {
 	CreditsCost    *int
 	QuotaLimit     *int
 	QuotaRemaining *int
-	// QuotaReset is when a paid period renews. Empty on the trial, which does not renew.
+	// QuotaReset is when the period renews. Empty when there is no renewal date.
 	QuotaReset         string
 	RateLimitLimit     *int
 	RateLimitRemaining *int

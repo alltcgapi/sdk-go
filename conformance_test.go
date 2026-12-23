@@ -301,8 +301,9 @@ func TestResponseInfo(t *testing.T) {
 		Status:             200,
 		RequestID:          "00000000000000000000000000000001",
 		CreditsCost:        ptr(1),
-		QuotaLimit:         ptr(800),
-		QuotaRemaining:     ptr(799),
+		QuotaLimit:         ptr(500),
+		QuotaRemaining:     ptr(499),
+		QuotaReset:         "2026-12-01T00:00:00Z",
 		RateLimitLimit:     ptr(5),
 		RateLimitRemaining: ptr(4),
 	}
@@ -819,8 +820,14 @@ func TestEnvelopeUnwrap(t *testing.T) {
 	if !reflect.DeepEqual(codes, []string{"FREE", "DEVELOPER", "GROWTH", "PROFESSIONAL", "ENTERPRISE"}) {
 		t.Fatalf("plans: %v", codes)
 	}
-	if plans[0].PriceMonth == nil || plans[0].PriceMonth.Amount != 0 || plans[0].PriceMonth.Currency != "EUR" || plans[0].Renews || plans[4].Credits != nil {
+	if plans[0].PriceMonth == nil || plans[0].PriceMonth.Amount != 0 || plans[0].PriceMonth.Currency != "EUR" || !plans[0].Renews || plans[4].Credits != nil {
 		t.Fatalf("plan fields: %+v / %+v", plans[0], plans[4])
+	}
+	if free := plans[0]; free.Label != "Free" || free.Credits == nil || *free.Credits != 500 || free.DailyCap == nil || *free.DailyCap != 50 {
+		t.Fatalf("FREE: %+v", free)
+	}
+	if plans[0].Purchasable || !plans[1].Purchasable {
+		t.Fatalf("purchasable: FREE=%t, DEVELOPER=%t", plans[0].Purchasable, plans[1].Purchasable)
 	}
 
 	status, err := api("status").Status(ctx)
@@ -921,8 +928,7 @@ func TestPricesHistory(t *testing.T) {
 		t.Fatalf("paths:\n got %q\nwant %q", got, want)
 	}
 
-	// The trial key asked for 90 days and reads 7: the answer is shorter and
-	// says so, it is not an error.
+	// A Free key asks for 90 days and gets 7, with the field that reports the cut.
 	wantMeta := PriceHistoryMeta{
 		ID: zoroID, Kind: "card", From: "2026-11-12", To: "2026-11-19", Bucket: "day", Count: 5,
 		Truncated: true, Capped: false, PlanWindowDays: ptr(7),

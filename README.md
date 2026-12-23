@@ -1,11 +1,11 @@
 # alltcgapi for Go
 
-Go client for [alltcgapi](https://alltcgapi.com/?utm_source=go&utm_medium=readme&utm_campaign=sdk_go), the trading card game API: nineteen games, one key, one response shape. Cards, sets, sealed products, current prices with their source and their history, for Pokémon, Yu-Gi-Oh!, One Piece, Lorcana, Digimon, Flesh and Blood, Star Wars: Unlimited and more.
+Go client for [alltcgapi](https://alltcgapi.com/?utm_source=go&utm_medium=owned&utm_campaign=sdk-go), the trading card game API: nineteen games, one key, one response shape. Cards, sets, sealed products, current prices with their source and their history, for Pokémon, Yu-Gi-Oh!, One Piece, Lorcana, Digimon, Flesh and Blood, Star Wars: Unlimited and more.
 
 - Standard library only. Go 1.23 or later (range-over-func iterators).
 - Typed responses; typed errors that work with `errors.As`, each carrying `Code` and `RequestID`.
 - Pagination that follows `links.next` for you.
-- Retries with `Retry-After` on rate limits and 5xx, never on quota or an expired trial.
+- Retries with `Retry-After` on rate limits and 5xx, never on `QUOTA_EXCEEDED` or `TRIAL_EXPIRED`.
 
 ```sh
 go get github.com/alltcgapi/sdk-go
@@ -13,7 +13,9 @@ go get github.com/alltcgapi/sdk-go
 
 ## Quick start
 
-Get a key from the [free API key page](https://alltcgapi.com/free-api-key?utm_source=go&utm_medium=readme&utm_campaign=sdk_go) and put it in `ALLTCG_API_KEY`.
+Get a key from the [free API key page](https://alltcgapi.com/free-api-key?utm_source=go&utm_medium=owned&utm_campaign=sdk-go) and put it in `ALLTCG_API_KEY`.
+
+The free plan covers all 19 games. Verify your email to get 500 credits every month, up to 50 per day. No credit card is required. Commercial use is allowed under the API terms.
 
 ```go
 package main
@@ -38,7 +40,7 @@ func main() {
 	card := page.Data[0]
 	fmt.Println(card.Name) // Blue-Eyes White Dragon, the White Phantom Beast
 
-	// Its current quotes: one row per source, variant and language, never blended or converted.
+	// Its current quotes: one row per price series, each with its own amount and currency.
 	quotes, err := client.Prices.Card(ctx, card.ID, nil)
 	if err != nil {
 		log.Fatal(err)
@@ -106,9 +108,9 @@ var quota *alltcgapi.QuotaExceededError
 var limited *alltcgapi.RateLimitedError
 switch {
 case errors.As(err, &trial):
-	// 403 TRIAL_EXPIRED: the trial credits do not come back. See client.Plans.
+	// 403 TRIAL_EXPIRED: a historical or custom trial has ended or run out of credits. See client.Plans.
 case errors.As(err, &quota):
-	// 429 QUOTA_EXCEEDED: the daily cap or the period is used up. Not retried.
+	// 429 QUOTA_EXCEEDED: check details.resets_at if present. Verify your email if the error asks you to.
 case errors.As(err, &limited):
 	// 429 RATE_LIMITED or CONCURRENCY_LIMIT after the retries ran out; limited.RetryAfter
 }
@@ -118,7 +120,7 @@ case errors.As(err, &limited):
 | --- | --- |
 | `*AuthenticationError` | 401: missing, malformed, revoked or expired key |
 | `*PermissionDeniedError` | 403: the key may not do this |
-| `*TrialExpiredError` | 403 `TRIAL_EXPIRED` (unwraps to `*PermissionDeniedError`) |
+| `*TrialExpiredError` | 403 `TRIAL_EXPIRED` for historical or custom trials (unwraps to `*PermissionDeniedError`) |
 | `*NotFoundError` | 404, or any `*_NOT_FOUND` code |
 | `*InvalidRequestError` | 400: unknown or repeated parameter, value outside its vocabulary. `Param()` names it |
 | `*RateLimitedError` | 429 `RATE_LIMITED`, `CONCURRENCY_LIMIT` |
@@ -183,10 +185,10 @@ Params may be `nil`. `PriceParams` filters by `Source`, `Language` and `Variant`
 
 ## Links
 
-- [Documentation](https://alltcgapi.com/docs?utm_source=go&utm_medium=readme&utm_campaign=sdk_go)
-- [API reference](https://alltcgapi.com/docs/api?utm_source=go&utm_medium=readme&utm_campaign=sdk_go)
-- [Pricing](https://alltcgapi.com/pricing?utm_source=go&utm_medium=readme&utm_campaign=sdk_go)
-- [Status](https://alltcgapi.com/status?utm_source=go&utm_medium=readme&utm_campaign=sdk_go)
+- [Documentation](https://alltcgapi.com/docs?utm_source=go&utm_medium=owned&utm_campaign=sdk-go)
+- [API reference](https://alltcgapi.com/docs/api?utm_source=go&utm_medium=owned&utm_campaign=sdk-go)
+- [Pricing](https://alltcgapi.com/pricing?utm_source=go&utm_medium=owned&utm_campaign=sdk-go)
+- [Status](https://alltcgapi.com/status?utm_source=go&utm_medium=owned&utm_campaign=sdk-go)
 
 Game names, card names and card images belong to their owners. alltcgapi is independent and is not endorsed by any game publisher or marketplace.
 

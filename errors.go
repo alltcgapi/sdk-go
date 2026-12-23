@@ -15,8 +15,8 @@ import (
 // (429 RATE_LIMITED, CONCURRENCY_LIMIT) passes by waiting Retry-After, and the
 // client retries it. QuotaExceededError (429 QUOTA_EXCEEDED) carries a
 // Retry-After that points to midnight UTC or to the renewal, and the client
-// never retries it. TrialExpiredError (403 TRIAL_EXPIRED) never passes: trial
-// credits do not come back, a plan is needed.
+// never retries it. TrialExpiredError (403 TRIAL_EXPIRED) applies to
+// historical or custom trials and also surfaces without retrying.
 type APIError struct {
 	// Code is the stable code of the error taxonomy, e.g. CARD_NOT_FOUND.
 	// Branch on it, not on the message.
@@ -47,9 +47,9 @@ type PermissionDeniedError struct{ *APIError }
 
 func (e *PermissionDeniedError) Unwrap() error { return e.APIError }
 
-// TrialExpiredError is 403 TRIAL_EXPIRED: the 800 trial credits are used up
-// and do not renew. Waiting and retrying do not help; a plan does
-// (client.Plans, or Details["plans"]). It unwraps to *PermissionDeniedError.
+// TrialExpiredError is 403 TRIAL_EXPIRED for a historical or custom trial
+// that has ended or has too few credits. See client.Plans or Details["plans"].
+// It unwraps to *PermissionDeniedError.
 type TrialExpiredError struct{ *PermissionDeniedError }
 
 func (e *TrialExpiredError) Unwrap() error { return e.PermissionDeniedError }

@@ -43,7 +43,7 @@ const (
 	RegionEast = "EAST"
 )
 
-// Money is an amount and its currency, always together and never converted.
+// Money is an amount and its currency, always together. The client returns the amount as received.
 type Money struct {
 	Amount float64 `json:"amount"`
 	// Currency is ISO 4217.
@@ -252,13 +252,14 @@ type Plan struct {
 	PriceYear  *Money `json:"price_year"`
 	// Credits per period; nil means unlimited.
 	Credits *int64 `json:"credits"`
-	// Renews is false on the trial: its credits do not come back.
+	// Renews reports whether the plan quota renews. For Free it describes the quota after verification.
 	Renews       bool   `json:"renews"`
 	DailyCap     *int64 `json:"daily_cap"`
 	RateLimitRPS int    `json:"rate_limit_rps"`
 	RateLimitRPM int    `json:"rate_limit_rpm"`
 	MaxKeys      int    `json:"max_keys"`
 	HistoryDays  *int   `json:"history_days"`
+	Purchasable  bool   `json:"purchasable"`
 }
 
 // RefreshLane says when one refresh lane last finished.

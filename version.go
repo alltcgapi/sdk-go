@@ -1,5 +1,5 @@
 // Package alltcgapi is a thin client for the trading card game API at
-// https://alltcgapi.com: nineteen games, one key, one response shape. It
+// https://alltcgapi.com/?utm_source=go&utm_medium=owned&utm_campaign=sdk-go: nineteen games, one key, one response shape. It
 // covers games, sets, cards, sealed products, current prices with their
 // source and their history, price coverage, the price list, the reference
 // vocabularies, status and health.
