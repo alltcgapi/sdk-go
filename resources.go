@@ -102,8 +102,8 @@ const MaxCurrentIDs = 25
 
 // PricesService returns current quotes and their history. Each row says where
 // it comes from (Source), what it measures (Variant) and which day it is of
-// (AsOf, Date); amount and currency always travel together and are never
-// converted.
+// (AsOf, Date); amount and currency always travel together, and the client
+// returns the amount as received.
 type PricesService struct{ client *Client }
 
 // Card returns the current quotes of a card. 2 credits. A card with no quote
